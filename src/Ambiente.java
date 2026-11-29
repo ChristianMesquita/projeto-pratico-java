@@ -35,26 +35,26 @@ public class Ambiente {
     }
 
     public String getSaidas() {
-        StringBuilder saidasDisponiveis = new StringBuilder();
+        String saidasDisponiveis = "";
         for (String direcao : saidas.keySet()) {
             if (saidasDisponiveis.length() > 0) {
-                saidasDisponiveis.append(" ");
+                saidasDisponiveis = saidasDisponiveis + " ";
             }
-            saidasDisponiveis.append(direcao);
+            saidasDisponiveis = saidasDisponiveis + direcao;
         }
-        return saidasDisponiveis.toString();
+        return saidasDisponiveis;
     }
 
     public String getNomesSaidas() {
-        StringBuilder nomes = new StringBuilder();
+        String nomes = "";
         for (Porta porta : saidas.values()) {
             Ambiente outroAmbiente = porta.getOutroAmbiente(this);
             if (nomes.length() > 0) {
-                nomes.append(", ");
+                nomes = nomes + ", ";
             }
-            nomes.append(outroAmbiente.getNome());
+            nomes = nomes + outroAmbiente.getNome();
         }
-        return nomes.toString();
+        return nomes;
     }
 
     public Porta getPorta(String direcao) {

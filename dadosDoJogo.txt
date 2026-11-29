@@ -1,6 +1,8 @@
 AMBIENTE|sala_tv|Sala de TV|na Sala de TV
 AMBIENTE|sala_jantar|Sala de Jantar|na Sala de Jantar
-AMBIENTE|corredor|Corredor|no Corredor
+AMBIENTE|corredor_sul|Corredor Sul|no Corredor Sul
+AMBIENTE|corredor_central|Corredor Central|no Corredor Central
+AMBIENTE|corredor_norte|Corredor Norte|no Corredor Norte
 AMBIENTE|quarto_1|Quarto 1|no Quarto 1
 AMBIENTE|quarto_2|Quarto 2|no Quarto 2
 AMBIENTE|wc_1|WC 1|no WC 1
@@ -9,16 +11,23 @@ AMBIENTE|cozinha|Cozinha|na Cozinha
 AMBIENTE|area_servico|Area de Servico|na Area de Servico
 INICIO|sala_tv
 PORTA|sala_tv|norte|sala_jantar|sul
-PORTA|sala_jantar|norte|corredor|sul
-PORTA|corredor|oeste|wc_1|leste
-PORTA|corredor|leste|wc_2|oeste
+PORTA|sala_jantar|leste|corredor_sul|oeste
+PORTA|corredor_sul|leste|cozinha|oeste
+PORTA|corredor_sul|norte|corredor_central|sul
+PORTA|corredor_central|oeste|wc_1|leste
+PORTA|corredor_central|leste|wc_2|oeste
+PORTA|corredor_central|norte|corredor_norte|sul
+PORTA|corredor_norte|oeste|quarto_1|leste
+PORTA|corredor_norte|leste|quarto_2|oeste
 PORTA|wc_1|norte|quarto_1|sul
 PORTA|wc_2|norte|quarto_2|sul
 PORTA|wc_2|sul|cozinha|norte
 PORTA|cozinha|sul|area_servico|norte
 POSICAO_AMBIENTE|sala_tv|5|15
 POSICAO_AMBIENTE|sala_jantar|3|11
-POSICAO_AMBIENTE|corredor|10|10
+POSICAO_AMBIENTE|corredor_sul|10|10
+POSICAO_AMBIENTE|corredor_central|10|6
+POSICAO_AMBIENTE|corredor_norte|10|2
 POSICAO_AMBIENTE|quarto_1|4|3
 POSICAO_AMBIENTE|quarto_2|15|3
 POSICAO_AMBIENTE|wc_1|6|6

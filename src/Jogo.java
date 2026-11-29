@@ -23,7 +23,7 @@ public class Jogo {
     private final Dica dicaUm;
     private final Dica dicaDois;
     private final List<Dica> dicasEncontradas;
-    private final StringBuilder mensagens;
+    private String mensagens;
     private Ambiente ambienteAtual;
     private int tentativasRestantes;
     private boolean chaveEncontrada;
@@ -61,7 +61,7 @@ public class Jogo {
         venceu = false;
         iniciado = false;
         dicasEncontradas = new ArrayList<Dica>();
-        mensagens = new StringBuilder();
+        mensagens = "";
         redefinirEstadoPortas();
         salvarGabarito();
         analisador = new Analisador();
@@ -159,12 +159,12 @@ public class Jogo {
     }
 
     private void adicionarMensagem(String mensagem) {
-        mensagens.append(mensagem).append(System.lineSeparator());
+        mensagens = mensagens + mensagem + "\n";
     }
 
     private String consumirMensagens() {
-        String resultado = mensagens.toString();
-        mensagens.setLength(0);
+        String resultado = mensagens;
+        mensagens = "";
         return resultado;
     }
 
