@@ -2,7 +2,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 
-import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 /**
@@ -19,21 +18,11 @@ public class Simulacao {
 
     public Simulacao() {
         mapa = new Mapa();
-        jogador = new Jogador();
+        jogador = new Jogador();// cria jogador
         janelaSimulacao = new JanelaSimulacao(mapa);
     }
 
     public void executarSimulacao(final Posicao origem, final Posicao destino) {
-        if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    executarSimulacao(origem, destino);
-                }
-            });
-            return;
-        }
-
         if (origem == null || destino == null) {
             throw new IllegalArgumentException("Origem e destino devem ser informados.");
         }
