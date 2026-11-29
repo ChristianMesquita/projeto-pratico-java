@@ -8,7 +8,7 @@ import java.util.Random;
 public class Posicao {
     private final int x;
     private final int y;
-    private static final Random RAND = new Random();
+    private static final Random rand = new Random();
 
     /**
      * Representa uma localização na cidade
@@ -45,7 +45,7 @@ public class Posicao {
             int deslocY = y < destY ? 1 : y > destY ? -1 : 0;// Deslocamento de 1 ou 0 ou -1 posição em y
             Posicao novaLocalizacao;
             if (deslocX != 0 && deslocY != 0) {// Se nenhuma coordenada coincide com a localizacao destino
-                if (RAND.nextInt(2) == 0) {// Atualizar x
+                if (rand.nextInt(2) == 0) {// Atualizar x
                     novaLocalizacao = new Posicao(x + deslocX, y);
                 } else {// Atualizar y
                     novaLocalizacao = new Posicao(x, y + deslocY);
