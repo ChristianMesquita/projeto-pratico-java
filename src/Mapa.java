@@ -6,11 +6,11 @@ import java.util.List;
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
 public class Mapa {
-    private Jogador[][] jogador;
-    private Parede[][] parede;
-    private Letra[][] letreiro;
-    private int largura;
-    private int altura;
+    private final Jogador[][] jogador;
+    private final Parede[][] parede;
+    private final Letra[][] letreiro;
+    private final int largura;
+    private final int altura;
 
     private static final int LARGURA_PADRAO = 20;
     private static final int ALTURA_PADRAO = 17;
@@ -22,6 +22,11 @@ public class Mapa {
      * @param altura:  altura da área de simulação.
      */
     public Mapa(int largura, int altura) {
+        if (largura < LARGURA_PADRAO || altura < ALTURA_PADRAO) {
+            throw new IllegalArgumentException(
+                    "O mapa deve ter ao menos " + LARGURA_PADRAO + " colunas e "
+                            + ALTURA_PADRAO + " linhas para acomodar o leiaute.");
+        }
         this.largura = largura;
         this.altura = altura;
         jogador = new Jogador[largura][altura];
@@ -138,7 +143,6 @@ public class Mapa {
         };
 
         for (Posicao posicao : posicoes2) {
-            System.out.println("Adicionando parede em: " + posicao.getX() + ", " + posicao.getY());
             parede[posicao.getX()][posicao.getY()] = new Parede(posicao);
         }
     }
@@ -151,16 +155,51 @@ public class Mapa {
     }
 
     public void adicionarItem(Jogador j) {
-        jogador[j.getPosicaoOrigem().getX()][j.getPosicaoOrigem().getY()] = j;
+        if (j == null || j.getPosicaoOrigem() == null) {
+            throw new IllegalArgumentException("O jogador deve ter uma posicao definida.");
+        }
+        int x = j.getPosicaoOrigem().getX();
+        int y = j.getPosicaoOrigem().getY();
+        if (!estaDentro(x, y)) {
+            throw new IllegalArgumentException("A posicao do jogador esta fora do mapa.");
+        }
+        if (!podePassar(x, y)) {
+            throw new IllegalArgumentException("O jogador nao pode ser colocado em uma parede.");
+        }
+        jogador[x][y] = j;
     }
 
     public void removerItem(Jogador j) {
-        jogador[j.getPosicaoOrigem().getX()][j.getPosicaoOrigem().getY()] = null;
+        if (j == null || j.getPosicaoOrigem() == null) {
+            return;
+        }
+        int x = j.getPosicaoOrigem().getX();
+        int y = j.getPosicaoOrigem().getY();
+        if (estaDentro(x, y) && jogador[x][y] == j) {
+            jogador[x][y] = null;
+        }
     }
 
     public void atualizarMapa(Jogador j) {
-        removerItem(j);
-        adicionarItem(j);
+        if (j == null || j.getPosicaoOrigem() == null) {
+            throw new IllegalArgumentException("O jogador deve ter uma posicao definida.");
+        }
+        int novaX = j.getPosicaoOrigem().getX();
+        int novaY = j.getPosicaoOrigem().getY();
+        if (!estaDentro(novaX, novaY)) {
+            throw new IllegalArgumentException("A posicao do jogador esta fora do mapa.");
+        }
+        if (!podePassar(novaX, novaY)) {
+            throw new IllegalArgumentException("O jogador nao pode ser colocado em uma parede.");
+        }
+        for (int x = 0; x < largura; x++) {
+            for (int y = 0; y < altura; y++) {
+                if (jogador[x][y] == j) {
+                    jogador[x][y] = null;
+                }
+            }
+        }
+        jogador[novaX][novaY] = j;
     }
 
     public Jogador getJogador(int x, int y) {

@@ -2,10 +2,13 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class Letra {
-    private Posicao posicaoOrigem;
-    private Image imagem;
+    private final Posicao posicaoOrigem;
+    private final Image imagem;
 
     public Letra(Posicao posicao, char letra) {
+        if (posicao == null) {
+            throw new IllegalArgumentException("A posicao da letra nao pode ser nula.");
+        }
         this.posicaoOrigem = posicao;
         imagem = charParaImagem(letra);
     }
@@ -18,7 +21,7 @@ public class Letra {
         return imagem;
     }
 
-    public Image charParaImagem(char c) {
+    private Image charParaImagem(char c) {
         int largura = 40;
         int altura = 40;
 

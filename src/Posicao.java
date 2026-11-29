@@ -6,9 +6,9 @@ import java.util.Random;
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
 public class Posicao {
-    private int x;
-    private int y;
-    private static Random rand = new Random();
+    private final int x;
+    private final int y;
+    private static final Random RAND = new Random();
 
     /**
      * Representa uma localização na cidade
@@ -45,7 +45,7 @@ public class Posicao {
             int deslocY = y < destY ? 1 : y > destY ? -1 : 0;// Deslocamento de 1 ou 0 ou -1 posição em y
             Posicao novaLocalizacao;
             if (deslocX != 0 && deslocY != 0) {// Se nenhuma coordenada coincide com a localizacao destino
-                if (rand.nextInt(2) == 0) {// Atualizar x
+                if (RAND.nextInt(2) == 0) {// Atualizar x
                     novaLocalizacao = new Posicao(x + deslocX, y);
                 } else {// Atualizar y
                     novaLocalizacao = new Posicao(x, y + deslocY);
@@ -76,6 +76,14 @@ public class Posicao {
             Posicao outro = (Posicao) obj;
             return x == outro.x && y == outro.y;
         }
+    }
+
+    @Override
+    public int hashCode() {
+        int resultado = 17;
+        resultado = 31 * resultado + x;
+        resultado = 31 * resultado + y;
+        return resultado;
     }
 
     /**

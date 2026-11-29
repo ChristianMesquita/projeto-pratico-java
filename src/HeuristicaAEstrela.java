@@ -9,9 +9,12 @@ import java.util.PriorityQueue;
 import java.util.Set;
 
 public class HeuristicaAEstrela {
-    private Mapa mapa;
+    private final Mapa mapa;
 
     public HeuristicaAEstrela(Mapa mapa) {
+        if (mapa == null) {
+            throw new IllegalArgumentException("O mapa nao pode ser nulo.");
+        }
         this.mapa = mapa;
     }
 
@@ -19,26 +22,38 @@ public class HeuristicaAEstrela {
             Posicao origem,
             Posicao destino) {
 
-        PriorityQueue<No> abertos =
-                new PriorityQueue<>(
-                    Comparator.comparingInt(No::getCustoF)
-                );
+        if (origem == null || destino == null
+                || !mapa.podePassar(origem.getX(), origem.getY())
+                || !mapa.podePassar(destino.getX(), destino.getY())) {
+            return Collections.emptyList();
+        }
 
-        Set<Posicao> fechados = new HashSet<>();
+        PriorityQueue<No> abertos = new PriorityQueue<No>(11, new Comparator<No>() {
+            @Override
+            public int compare(No primeiro, No segundo) {
+                if (primeiro.getCustoF() < segundo.getCustoF()) {
+                    return -1;
+                }
+                if (primeiro.getCustoF() > segundo.getCustoF()) {
+                    return 1;
+                }
+                return 0;
+            }
+        });
 
-        Map<Posicao, Integer> melhoresCustos =
-                new HashMap<>();
+        Set<Posicao> fechados = new HashSet<Posicao>();
+
+        Map<Posicao, Integer> melhoresCustos = new HashMap<Posicao, Integer>();
 
         No noInicial = new No(
-            origem,
-            null,
-            0,
-            distanciaManhattan(origem, destino)
-        );
+                origem,
+                null,
+                0,
+                distanciaManhattan(origem, destino));
 
         abertos.add(noInicial);
         melhoresCustos.put(origem, 0);
-        
+
         while (!abertos.isEmpty()) {
             No atual = abertos.poll();
 
@@ -56,32 +71,26 @@ public class HeuristicaAEstrela {
                     continue;
                 }
 
-                int novoCustoG =
-                    atual.getCustoG() + 1;
+                int novoCustoG = atual.getCustoG() + 1;
 
-                Integer melhorCusto =
-                    melhoresCustos.get(vizinho);
+                Integer melhorCusto = melhoresCustos.get(vizinho);
 
                 if (melhorCusto == null ||
-                    novoCustoG < melhorCusto) {
+                        novoCustoG < melhorCusto) {
 
                     melhoresCustos.put(
-                        vizinho,
-                        novoCustoG
-                    );
-
-                    int custoH =
-                        distanciaManhattan(
                             vizinho,
-                            destino
-                        );
+                            novoCustoG);
+
+                    int custoH = distanciaManhattan(
+                            vizinho,
+                            destino);
 
                     No novoNo = new No(
-                        vizinho,
-                        atual,
-                        novoCustoG,
-                        custoH
-                    );
+                            vizinho,
+                            atual,
+                            novoCustoG,
+                            custoH);
 
                     abertos.add(novoNo);
                 }
@@ -94,7 +103,7 @@ public class HeuristicaAEstrela {
 
     private List<Posicao> reconstruirCaminho(No no) {
 
-        List<Posicao> caminho = new ArrayList<>();
+        List<Posicao> caminho = new ArrayList<Posicao>();
 
         while (no != null) {
             caminho.add(no.getPosicao());
@@ -111,13 +120,13 @@ public class HeuristicaAEstrela {
             Posicao b) {
 
         return Math.abs(a.getX() - b.getX())
-             + Math.abs(a.getY() - b.getY());
+                + Math.abs(a.getY() - b.getY());
     }
 
     private List<Posicao> obterVizinhos(
             Posicao posicao) {
 
-        List<Posicao> vizinhos = new ArrayList<>();
+        List<Posicao> vizinhos = new ArrayList<Posicao>();
 
         int x = posicao.getX();
         int y = posicao.getY();

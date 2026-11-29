@@ -1,15 +1,14 @@
 import java.awt.Image;
 import javax.swing.ImageIcon;
 
-/**
- * Representa os veiculos da simulacao.
- * @author David J. Barnes and Michael Kolling and Luiz Merschmann
- */
 public class Parede {
-    private Posicao posicaoOrigem;
-    private Image imagem;
+    private final Posicao posicaoOrigem;
+    private final Image imagem;
 
     public Parede(Posicao posicao) {
+        if (posicao == null) {
+            throw new IllegalArgumentException("A posicao da parede nao pode ser nula.");
+        }
         this.posicaoOrigem = posicao;
         imagem = new ImageIcon(getClass().getResource("/Imagens/tijolo.png")).getImage();
     }

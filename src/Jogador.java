@@ -8,7 +8,7 @@ import javax.swing.ImageIcon;
 public class Jogador {
     private Posicao posicaoOrigem;
     private Posicao posicaoDestino;
-    private Image imagem;
+    private final Image imagem;
 
     public Jogador(){
         posicaoDestino = null;
@@ -16,6 +16,9 @@ public class Jogador {
     }
     
     public Jogador(Posicao localizacao) {
+        if (localizacao == null) {
+            throw new IllegalArgumentException("A posicao do jogador nao pode ser nula.");
+        }
         this.posicaoOrigem = localizacao;
         posicaoDestino = null;
         imagem = new ImageIcon(getClass().getResource("/Imagens/pessoa.png")).getImage();
