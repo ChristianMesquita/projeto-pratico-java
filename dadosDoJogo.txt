@@ -9,7 +9,7 @@ AMBIENTE|cozinha|Cozinha|na Cozinha
 AMBIENTE|area_servico|Area de Servico|na Area de Servico
 INICIO|sala_tv
 PORTA|sala_tv|norte|sala_jantar|sul
-PORTA|sala_jantar|leste|corredor|oeste
+PORTA|sala_jantar|norte|corredor|sul
 PORTA|corredor|oeste|wc_1|leste
 PORTA|corredor|leste|wc_2|oeste
 PORTA|wc_1|norte|quarto_1|sul
