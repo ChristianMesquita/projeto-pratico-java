@@ -2,11 +2,13 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 
+/** Liga os comandos e as atualizações da janela à lógica da partida. */
 public class ControladorJogoGUI {
     private final Jogo jogo;
     private final Simulacao simulacao;
     private int dicasExibidas;
 
+    /** Cria o jogo, configura os eventos da janela e apresenta o estado inicial. */
     public ControladorJogoGUI() {
         jogo = new Jogo();
         simulacao = new Simulacao();

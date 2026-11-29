@@ -1,10 +1,21 @@
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 
+/** Letra desenhada em uma posição do mapa. */
 public class Letra {
     private final Posicao posicaoOrigem;
     private final Image imagem;
 
+    /**
+     * Cria a imagem da letra na posição indicada.
+     *
+     * @param posicao posição de origem da letra
+     * @param letra caractere a desenhar
+     * @throws IllegalArgumentException se a posição for nula
+     */
     public Letra(Posicao posicao, char letra) {
         if (posicao == null) {
             throw new IllegalArgumentException("A posicao da letra nao pode ser nula.");
@@ -13,11 +24,21 @@ public class Letra {
         imagem = charParaImagem(letra);
     }
 
+    /**
+     * Retorna a posição de origem da letra.
+     *
+     * @return posição da letra no mapa
+     */
     public Posicao getPosicaoOrigem() {
         return posicaoOrigem;
     }
 
-    public Image getImagem(){
+    /**
+     * Retorna a imagem usada para desenhar a letra.
+     *
+     * @return imagem do caractere
+     */
+    public Image getImagem() {
         return imagem;
     }
 

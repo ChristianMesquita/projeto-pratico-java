@@ -10,7 +10,7 @@ import java.util.Scanner;
 import javax.swing.Timer;
 
 /**
- * Responsavel pela simulacao.
+ * Coordena a animação do jogador e atualiza a interface gráfica.
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
 public class Simulacao {
@@ -23,6 +23,7 @@ public class Simulacao {
     private Timer animacao;
     private ActionListener acaoFimMovimento;
 
+    /** Carrega o mapa e posições dos ambientes e cria a janela da simulação. */
     public Simulacao() {
         mapa = new Mapa();
         posicoesAmbientes = carregarPosicoesAmbientes();
@@ -69,6 +70,12 @@ public class Simulacao {
         return posicoes;
     }
 
+    /**
+     * Inicia o movimento do jogador até a posição do ambiente indicado.
+     *
+     * @param idAmbiente identificador do ambiente de destino
+     * @throws IllegalArgumentException se o ambiente não tiver posição no mapa
+     */
     public void moverParaAmbiente(String idAmbiente) {
         Posicao destino = posicoesAmbientes.get(idAmbiente);
         if (destino == null) {
@@ -78,39 +85,90 @@ public class Simulacao {
         executarSimulacao(jogador.getPosicaoOrigem(), destino);
     }
 
+    /**
+     * Define a ação chamada quando a animação termina.
+     *
+     * @param acaoFimMovimento ação executada ao concluir o movimento
+     */
     public void definirAcaoFimMovimento(ActionListener acaoFimMovimento) {
         this.acaoFimMovimento = acaoFimMovimento;
     }
 
+    /**
+     * Habilita ou desabilita a entrada de comandos.
+     *
+     * @param habilitada {@code true} para aceitar novos comandos
+     */
     public void definirEntradaHabilitada(boolean habilitada) {
         janelaSimulacao.definirEntradaHabilitada(habilitada);
     }
 
+    /**
+     * Define a ação executada quando o usuário envia um comando.
+     *
+     * @param acaoComando ação que recebe o texto digitado
+     */
     public void definirAcaoComando(ActionListener acaoComando) {
         janelaSimulacao.definirAcaoComando(acaoComando);
     }
 
+    /**
+     * Atualiza os dados de estado exibidos na janela.
+     *
+     * @param tentativas tentativas restantes
+     * @param durabilidadeChave durabilidade restante, ou valor negativo se não encontrada
+     * @param localizacao nome do ambiente atual
+     * @param saidas nomes dos ambientes acessíveis
+     */
     public void atualizarInformacoes(int tentativas, int durabilidadeChave,
             String localizacao, String saidas) {
         janelaSimulacao.atualizarInformacoes(tentativas, durabilidadeChave, localizacao, saidas);
     }
 
+    /**
+     * Atualiza o ambiente atual e as saídas exibidas.
+     *
+     * @param localizacao nome do ambiente atual
+     * @param saidas nomes dos ambientes acessíveis
+     */
     public void atualizarLocalizacao(String localizacao, String saidas) {
         janelaSimulacao.atualizarLocalizacao(localizacao, saidas);
     }
 
+    /**
+     * Acrescenta uma dica à área de dicas encontradas.
+     *
+     * @param dica texto da dica encontrada
+     */
     public void adicionarDicaEncontrada(String dica) {
         janelaSimulacao.adicionarDicaEncontrada(dica);
     }
 
+    /**
+     * Acrescenta uma mensagem ao histórico exibido na janela.
+     *
+     * @param mensagem mensagem a exibir
+     */
     public void adicionarMensagem(String mensagem) {
         janelaSimulacao.adicionarMensagem(mensagem);
     }
 
+    /**
+     * Exibe a mensagem final e desabilita a entrada de comandos.
+     *
+     * @param mensagem mensagem final da partida
+     */
     public void encerrarJogo(String mensagem) {
         janelaSimulacao.encerrarJogo(mensagem);
     }
 
+    /**
+     * Calcula e anima o caminho do jogador entre duas posições.
+     *
+     * @param origem posição inicial
+     * @param destino posição final
+     * @throws IllegalArgumentException se alguma posição for nula
+     */
     public void executarSimulacao(final Posicao origem, final Posicao destino) {
         if (origem == null || destino == null) {
             throw new IllegalArgumentException("Origem e destino devem ser informados.");

@@ -9,6 +9,11 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Scanner;
 
+/**
+ * Controla uma partida, seus ambientes, itens, comandos e condições de término.
+ *
+ * @author Michael Kölling and David J. Barnes (traduzido por Julio Cesar Alves)
+ */
 public class Jogo {
     private final Analisador analisador;
     private final List<Ambiente> ambientes;
@@ -31,6 +36,7 @@ public class Jogo {
     private boolean venceu;
     private boolean iniciado;
 
+    /** Carrega os dados da casa e prepara uma nova partida. */
     public Jogo() {
         DadosAmbientes dados = carregarAmbientes();
         ambientes = dados.ambientes;
@@ -67,6 +73,7 @@ public class Jogo {
         analisador = new Analisador();
     }
 
+    /** Executa a versão textual da partida até que ela termine. */
     public void jogar() {
         System.out.print(iniciar());
 
@@ -84,6 +91,12 @@ public class Jogo {
         System.out.print(consumirMensagens());
     }
 
+    /**
+     * Inicia a partida e retorna as mensagens de boas-vindas e do ambiente inicial.
+     * Chamadas seguintes não reiniciam o estado do jogo.
+     *
+     * @return mensagens produzidas durante a inicialização
+     */
     public String iniciar() {
         if (!iniciado) {
             iniciado = true;
@@ -93,6 +106,12 @@ public class Jogo {
         return consumirMensagens();
     }
 
+    /**
+     * Interpreta e executa um comando digitado na interface gráfica.
+     *
+     * @param texto linha de comando, incluindo argumentos com espaços
+     * @return mensagens produzidas pelo comando
+     */
     public String processarEntrada(String texto) {
         if (!iniciado) {
             iniciar();
@@ -139,10 +158,20 @@ public class Jogo {
         return consumirMensagens();
     }
 
+    /**
+     * Retorna o número de tentativas de abertura de portas ainda disponível.
+     *
+     * @return tentativas restantes
+     */
     public int getTentativasRestantes() {
         return tentativasRestantes;
     }
 
+    /**
+     * Retorna a durabilidade da chave quando encontrada.
+     *
+     * @return durabilidade restante ou {@code -1} antes de encontrar a chave
+     */
     public int getDurabilidadeChaveExibida() {
         if (!chaveEncontrada) {
             return -1;
@@ -150,22 +179,47 @@ public class Jogo {
         return chaveMestra.getDurabilidade();
     }
 
+    /**
+     * Retorna o ambiente em que o jogador se encontra.
+     *
+     * @return ambiente atual
+     */
     public Ambiente getAmbienteAtual() {
         return ambienteAtual;
     }
 
+    /**
+     * Retorna os nomes dos ambientes acessíveis a partir da posição atual.
+     *
+     * @return nomes das saídas atuais
+     */
     public String getNomesSaidasAtuais() {
         return ambienteAtual.getNomesSaidas();
     }
 
+    /**
+     * Retorna as dicas encontradas em uma lista somente para leitura.
+     *
+     * @return dicas encontradas
+     */
     public List<Dica> getDicasEncontradas() {
         return Collections.unmodifiableList(dicasEncontradas);
     }
 
+    /**
+     * Verifica se a partida terminou.
+     *
+     * @return {@code true} se a partida terminou
+     */
     public boolean terminou() {
         return terminou;
     }
 
+    /**
+     * Verifica se o jogador venceu a partida.
+     *
+     * @return {@code true} se o tesouro foi recuperado
+     */
     public boolean venceu() {
         return venceu;
     }

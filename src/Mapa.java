@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Representa um mapa com todos os itens que participam da simulacao
+ * Representa o mapa visual e os itens que participam da simulação.
  * 
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
@@ -104,10 +104,17 @@ public class Mapa {
         }
     }
 
+    /** Cria o mapa com as dimensões padrão definidas nos dados do jogo. */
     public Mapa() {
         this(LARGURA_PADRAO, ALTURA_PADRAO);
     }
 
+    /**
+     * Coloca o jogador no mapa na posição atual dele.
+     *
+     * @param j jogador a adicionar
+     * @throws IllegalArgumentException se o jogador não tiver posição livre no mapa
+     */
     public void adicionarItem(Jogador j) {
         if (j == null || j.getPosicaoOrigem() == null) {
             throw new IllegalArgumentException("O jogador deve ter uma posicao definida.");
@@ -123,6 +130,11 @@ public class Mapa {
         jogador[x][y] = j;
     }
 
+    /**
+     * Remove o jogador do mapa quando ele estiver registrado na posição atual.
+     *
+     * @param j jogador a remover
+     */
     public void removerItem(Jogador j) {
         if (j == null || j.getPosicaoOrigem() == null) {
             return;
@@ -134,6 +146,12 @@ public class Mapa {
         }
     }
 
+    /**
+     * Atualiza a célula ocupada pelo jogador após um passo de movimento.
+     *
+     * @param j jogador cuja posição será atualizada
+     * @throws IllegalArgumentException se a posição atual for inválida ou bloqueada
+     */
     public void atualizarMapa(Jogador j) {
         if (j == null || j.getPosicaoOrigem() == null) {
             throw new IllegalArgumentException("O jogador deve ter uma posicao definida.");
@@ -156,26 +174,64 @@ public class Mapa {
         jogador[novaX][novaY] = j;
     }
 
+    /**
+     * Retorna o jogador registrado na célula.
+     *
+     * @param x coordenada horizontal
+     * @param y coordenada vertical
+     * @return jogador na célula, ou {@code null} se ela estiver vazia
+     */
     public Jogador getJogador(int x, int y) {
         return jogador[x][y];
     }
 
+    /**
+     * Retorna a parede registrada na célula.
+     *
+     * @param x coordenada horizontal
+     * @param y coordenada vertical
+     * @return parede na célula, ou {@code null} se não houver parede
+     */
     public Parede getParede(int x, int y) {
         return parede[x][y];
     }
 
+    /**
+     * Retorna a letra registrada na célula.
+     *
+     * @param x coordenada horizontal
+     * @param y coordenada vertical
+     * @return letra na célula, ou {@code null} se não houver letra
+     */
     public Letra getLetra(int x, int y) {
         return letreiro[x][y];
     }
 
+    /**
+     * Retorna a largura do mapa.
+     *
+     * @return quantidade de colunas
+     */
     public int getLargura() {
         return largura;
     }
 
+    /**
+     * Retorna a altura do mapa.
+     *
+     * @return quantidade de linhas
+     */
     public int getAltura() {
         return altura;
     }
 
+    /**
+     * Verifica se a célula está dentro do mapa e não contém parede.
+     *
+     * @param x coordenada horizontal
+     * @param y coordenada vertical
+     * @return {@code true} se a célula for transitável
+     */
     public boolean podePassar(int x, int y) {
         return estaDentro(x, y) && !temParede(x, y);
     }
@@ -184,10 +240,24 @@ public class Mapa {
         return parede[x][y] != null;
     }
 
+    /**
+     * Verifica se as coordenadas estão dentro dos limites do mapa.
+     *
+     * @param x coordenada horizontal
+     * @param y coordenada vertical
+     * @return {@code true} se as coordenadas forem válidas
+     */
     public boolean estaDentro(int x, int y) {
         return x >= 0 && x < largura && y >= 0 && y < altura;
     }
 
+    /**
+     * Encontra um caminho transitável entre duas posições.
+     *
+     * @param origem posição inicial
+     * @param destino posição final
+     * @return caminho encontrado ou lista vazia se não houver caminho
+     */
     public List<Posicao> encontrarCaminho(Posicao origem, Posicao destino) {
         HeuristicaAEstrela heuristica = new HeuristicaAEstrela(this);
         return heuristica.encontrarCaminho(origem, destino);

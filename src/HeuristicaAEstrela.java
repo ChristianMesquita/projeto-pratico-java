@@ -8,9 +8,16 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+/** Encontra caminhos no mapa usando o algoritmo A*. */
 public class HeuristicaAEstrela {
     private final Mapa mapa;
 
+    /**
+     * Cria o algoritmo associado ao mapa informado.
+     *
+     * @param mapa mapa usado para validar as posições
+     * @throws IllegalArgumentException se o mapa for nulo
+     */
     public HeuristicaAEstrela(Mapa mapa) {
         if (mapa == null) {
             throw new IllegalArgumentException("O mapa nao pode ser nulo.");
@@ -18,6 +25,13 @@ public class HeuristicaAEstrela {
         this.mapa = mapa;
     }
 
+    /**
+     * Procura um caminho entre duas posições transitáveis.
+     *
+     * @param origem posição inicial
+     * @param destino posição final
+     * @return caminho incluindo origem e destino, ou lista vazia se não houver caminho
+     */
     public List<Posicao> encontrarCaminho(
             Posicao origem,
             Posicao destino) {

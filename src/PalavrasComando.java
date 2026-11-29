@@ -38,8 +38,8 @@ public class PalavrasComando {
     /**
      * Verifica se uma dada String eh uma palavra de comando valida.
      * 
-     * @return true se a string dada eh um comando valido,
-     *         false se nao eh.
+     * @param umaString palavra a verificar
+     * @return {@code true} se a palavra for um comando válido
      */
     public boolean ehComando(String umaString) {
         for (int i = 0; i < comandosValidos.length; i++) {

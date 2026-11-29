@@ -4,22 +4,38 @@ import java.awt.event.ActionListener;
 import javax.swing.*;
 
 /**
- * Fornece a visualizacao da simulacao
+ * Apresenta a janela da simulação e encaminha a entrada de comandos.
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
 public class JanelaSimulacao extends JFrame {
     private static final long serialVersionUID = 1L;
+    /** Modelo de mapa representado na janela. */
     private final Mapa mapa;
+    /** Componente responsável pelo desenho do mapa. */
     private final VisaoMapa visaoMapa;
+    /** Valor exibido para as tentativas restantes. */
     private final JLabel tentativasValor;
+    /** Valor exibido para a durabilidade restante da chave. */
     private final JLabel durabilidadeValor;
+    /** Nome do ambiente atual exibido na janela. */
     private final JLabel localizacaoValor;
+    /** Nomes dos ambientes acessíveis a partir da posição atual. */
     private final JLabel saidasValor;
+    /** Área de texto das dicas encontradas. */
     private final JTextArea dicasEncontradas;
+    /** Histórico textual da partida. */
     private final JTextArea mensagens;
+    /** Campo em que o jogador digita comandos. */
     private final JTextField campoComando;
+    /** Ação que encaminha o comando digitado para o controlador. */
     private ActionListener acaoComando;
 
+    /**
+     * Cria e exibe a janela associada ao mapa.
+     *
+     * @param mapa mapa que será desenhado
+     * @throws IllegalArgumentException se o mapa for nulo
+     */
     public JanelaSimulacao(Mapa mapa) {
         if (mapa == null) {
             throw new IllegalArgumentException("O mapa nao pode ser nulo.");
@@ -113,14 +129,32 @@ public class JanelaSimulacao extends JFrame {
         return painel;
     }
 
+    /**
+     * Define a ação executada ao enviar um comando.
+     *
+     * @param acaoComando ação que processará o comando digitado
+     */
     public void definirAcaoComando(ActionListener acaoComando) {
         this.acaoComando = acaoComando;
     }
 
+    /**
+     * Habilita ou desabilita o campo de comando.
+     *
+     * @param habilitada {@code true} para aceitar entrada
+     */
     public void definirEntradaHabilitada(boolean habilitada) {
         campoComando.setEnabled(habilitada);
     }
 
+    /**
+     * Atualiza as informações da partida exibidas no painel lateral.
+     *
+     * @param tentativas tentativas de abertura restantes
+     * @param durabilidadeChave durabilidade restante da chave, ou valor negativo se ainda não encontrada
+     * @param localizacao nome do ambiente atual
+     * @param saidas nomes dos ambientes acessíveis
+     */
     public void atualizarInformacoes(int tentativas, int durabilidadeChave,
             String localizacao, String saidas) {
         tentativasValor.setText(String.valueOf(tentativas));
@@ -132,11 +166,22 @@ public class JanelaSimulacao extends JFrame {
         atualizarLocalizacao(localizacao, saidas);
     }
 
+    /**
+     * Atualiza o ambiente atual e seus destinos acessíveis.
+     *
+     * @param localizacao nome do ambiente atual
+     * @param saidas nomes dos destinos
+     */
     public void atualizarLocalizacao(String localizacao, String saidas) {
         localizacaoValor.setText(localizacao);
         saidasValor.setText(saidas);
     }
 
+    /**
+     * Acrescenta uma dica à área de dicas encontradas.
+     *
+     * @param dica texto da dica
+     */
     public void adicionarDicaEncontrada(String dica) {
         if (dicasEncontradas.getText().length() > 0) {
             dicasEncontradas.append("\n\n");
@@ -144,11 +189,21 @@ public class JanelaSimulacao extends JFrame {
         dicasEncontradas.append(dica);
     }
 
+    /**
+     * Acrescenta uma mensagem ao histórico e rola até o final.
+     *
+     * @param mensagem texto a exibir
+     */
     public void adicionarMensagem(String mensagem) {
         mensagens.append(mensagem + "\n");
         mensagens.setCaretPosition(mensagens.getDocument().getLength());
     }
 
+    /**
+     * Exibe a mensagem final e desabilita o campo de comando.
+     *
+     * @param mensagem mensagem de encerramento
+     */
     public void encerrarJogo(String mensagem) {
         adicionarMensagem(mensagem);
         campoComando.setEnabled(false);

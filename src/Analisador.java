@@ -29,12 +29,19 @@ public class Analisador {
         entrada = new Scanner(System.in);
     }
 
+    /**
+     * Retorna as palavras de comando reconhecidas pelo analisador.
+     *
+     * @return comandos válidos separados por espaços
+     */
     public String getComandos() {
         return palavrasDeComando.getComandos();
     }
 
     /**
-     * @return O proximo comando do usuario
+     * Lê e interpreta o próximo comando digitado no terminal.
+     *
+     * @return comando interpretado
      */
     public Comando pegarComando() {
         String linha; // guardara uma linha inteira

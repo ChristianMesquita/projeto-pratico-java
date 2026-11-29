@@ -21,19 +21,29 @@ public class Posicao {
         this.y = y;
     }
 
+    /**
+     * Retorna a coordenada horizontal.
+     *
+     * @return coordenada x
+     */
     public int getX() {
         return x;
     }
 
+    /**
+     * Retorna a coordenada vertical.
+     *
+     * @return coordenada y
+     */
     public int getY() {
         return y;
     }
 
     /**
-     * Gera a localizacao para se mover visando alcançar o destino
+     * Calcula uma posição vizinha que aproxima esta posição do destino.
      * 
-     * @param localizacaoDestino: localizacao que se deseja alcancar.
-     * @return Localizacao para onde se deve ir
+     * @param localizacaoDestino posição que se deseja alcançar
+     * @return próxima posição a percorrer
      */
     public Posicao proximaLocalizacao(Posicao localizacaoDestino) {
         if (localizacaoDestino.equals(this)) {// Verifica se já alcancou o destino
@@ -61,10 +71,10 @@ public class Posicao {
     }
 
     /**
-     * Verificacao de igualdade de conteudo de objetos do tipo Localizacao.
+     * Verifica igualdade de coordenadas com outro objeto.
      * 
-     * @return true: se a localizacao é igual.
-     *         false: caso contrario.
+     * @param obj objeto comparado
+     * @return {@code true} se o objeto for uma posição com as mesmas coordenadas
      */
     @Override
     public boolean equals(Object obj) {
@@ -78,6 +88,11 @@ public class Posicao {
         }
     }
 
+    /**
+     * Calcula um código hash consistente com a igualdade das coordenadas.
+     *
+     * @return código hash desta posição
+     */
     @Override
     public int hashCode() {
         int resultado = 17;
@@ -87,7 +102,9 @@ public class Posicao {
     }
 
     /**
-     * @return A representacao da localizacao.
+     * Retorna as coordenadas no formato {@code (x, y)}.
+     *
+     * @return representação textual da posição
      */
     @Override
     public String toString() {
