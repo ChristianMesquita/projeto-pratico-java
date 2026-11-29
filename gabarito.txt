@@ -1,0 +1,8 @@
+Tentativas iniciais: 17
+Ambiente do tesouro: Cozinha
+Ambiente da dica 1: Corredor
+Texto da dica 1: O tesouro nao esta no(a) Quarto 1.
+Ambiente da dica 2: WC 2
+Texto da dica 2: O tesouro nao esta no(a) Corredor.
+Ambiente da chave mestra: Cozinha
+Durabilidade da chave mestra: 5

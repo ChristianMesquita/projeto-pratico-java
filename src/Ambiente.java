@@ -1,77 +1,84 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-import java.util.HashMap;
-
-/**
- * Classe Ambiente - um ambiente em um jogo adventure.
- *
- * Esta classe eh parte da aplicacao "World of Zuul".
- * "World of Zuul" eh um jogo de aventura muito simples, baseado em texto.
- *
- * Um "Ambiente" representa uma localizacao no cenario do jogo. Ele eh
- * conectado aos outros ambientes atraves de saidas. As saidas sao
- * nomeadas como norte, sul, leste e oeste. Para cada direcao, o ambiente
- * guarda uma referencia para o ambiente vizinho, ou null se nao ha
- * saida naquela direcao.
- * 
- * @author Michael Kölling and David J. Barnes (traduzido por Julio Cesar Alves)
- * @version 2011.07.31 (2016.02.01)
- */
 public class Ambiente {
-    private String descricao;
-    private HashMap<String, Ambiente> saidas;
+    private final String id;
+    private final String nome;
+    private final String descricao;
+    private final Map<String, Porta> saidas;
+    private final List<Item> itens;
 
-    /**
-     * Cria um ambiente com a "descricao" passada. Inicialmente, ele
-     * nao tem saidas. "descricao" eh algo como "uma cozinha" ou
-     * "
-     * Create a room described "description". Initially, it has
-     * no exits. "description" is something like "a kitchen" or
-     * "um jardim aberto".
-     * 
-     * @param descricao A descricao do ambiente.
-     */
-    public Ambiente(String descricao) {
-        saidas = new HashMap<>();
-        this.descricao = descricao;
-    }
-
-    /**
-     * Retorna as direções que possuem uma saída para um outro ambiente.
-     *
-     * @return uma String com as direções disponíveis, ou uma String vazia
-     *         se este ambiente não tiver saídas
-     */
-    public String getSaidas() {
-        String saidasDisponiveis = "";
-        for (String direcao : saidas.keySet()) {
-            saidasDisponiveis += direcao + " ";
+    public Ambiente(String id, String nome, String descricao) {
+        if (id == null || nome == null || descricao == null) {
+            throw new IllegalArgumentException("Id, nome e descricao sao obrigatorios.");
         }
-        return saidasDisponiveis;
+        this.id = id;
+        this.nome = nome;
+        this.descricao = descricao;
+        saidas = new LinkedHashMap<String, Porta>();
+        itens = new ArrayList<Item>();
     }
 
-    /**
-     * @param direcao direcao da saida que quer consultar
-     * @return ambiente vizinho associado à direção informada no metodo, caso não
-     *         haja saida, retorna null
-     */
-    public Ambiente getAmbiente(String direcao) {
-        return saidas.get(direcao);
+    public String getId() {
+        return id;
     }
 
-    /**
-     * @return A descricao do ambiente.
-     */
+    public String getNome() {
+        return nome;
+    }
+
     public String getDescricao() {
         return descricao;
     }
 
-    /**
-     * Associa uma direção a um ambiente vizinho.
-     *
-     * @param direcao  direção em que o ambiente vizinho será acessado
-     * @param ambiente ambiente conectado nessa direção
-     */
-    public void ajustarSaidas(String direcao, Ambiente ambiente) {
-        saidas.put(direcao, ambiente);
+    public String getSaidas() {
+        StringBuilder saidasDisponiveis = new StringBuilder();
+        for (String direcao : saidas.keySet()) {
+            if (saidasDisponiveis.length() > 0) {
+                saidasDisponiveis.append(" ");
+            }
+            saidasDisponiveis.append(direcao);
+        }
+        return saidasDisponiveis.toString();
+    }
+
+    public Porta getPorta(String direcao) {
+        return saidas.get(direcao);
+    }
+
+    public Ambiente getAmbiente(String direcao) {
+        Porta porta = getPorta(direcao);
+        if (porta == null) {
+            return null;
+        }
+        return porta.getOutroAmbiente(this);
+    }
+
+    public void ajustarSaidas(String direcao, Porta porta) {
+        if (direcao == null || direcao.length() == 0 || porta == null) {
+            throw new IllegalArgumentException("Direcao e porta sao obrigatorias.");
+        }
+
+        for (int indice = 0; indice < direcao.length(); indice++) {
+            if (Character.isWhitespace(direcao.charAt(indice))) {
+                throw new IllegalArgumentException("A direcao nao pode conter espacos.");
+            }
+        }
+
+        saidas.put(direcao, porta);
+    }
+
+    public void adicionarItem(Item item) {
+        if (item == null) {
+            throw new IllegalArgumentException("O item nao pode ser nulo.");
+        }
+        itens.add(item);
+    }
+
+    public List<Item> getItens() {
+        return Collections.unmodifiableList(itens);
     }
 }

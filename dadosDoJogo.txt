@@ -1,0 +1,18 @@
+AMBIENTE|sala_tv|Sala de TV|na Sala de TV
+AMBIENTE|sala_jantar|Sala de Jantar|na Sala de Jantar
+AMBIENTE|corredor|Corredor|no Corredor
+AMBIENTE|quarto_1|Quarto 1|no Quarto 1
+AMBIENTE|quarto_2|Quarto 2|no Quarto 2
+AMBIENTE|wc_1|WC 1|no WC 1
+AMBIENTE|wc_2|WC 2|no WC 2
+AMBIENTE|cozinha|Cozinha|na Cozinha
+AMBIENTE|area_servico|Area de Servico|na Area de Servico
+INICIO|sala_tv
+PORTA|sala_tv|norte|sala_jantar|sul
+PORTA|sala_jantar|norte|corredor|sul
+PORTA|corredor|oeste|quarto_1|leste
+PORTA|corredor|leste|quarto_2|oeste
+PORTA|quarto_1|sul|wc_1|norte
+PORTA|quarto_2|sul|wc_2|norte
+PORTA|corredor|norte|cozinha|sul
+PORTA|cozinha|leste|area_servico|oeste
