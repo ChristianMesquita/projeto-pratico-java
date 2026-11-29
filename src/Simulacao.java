@@ -18,8 +18,37 @@ public class Simulacao {
 
     public Simulacao() {
         mapa = new Mapa();
-        jogador = new Jogador();// cria jogador
+        jogador = new Jogador(new Posicao(4, 15));
+        mapa.adicionarItem(jogador);
         janelaSimulacao = new JanelaSimulacao(mapa);
+        janelaSimulacao.atualizarLocalizacao("Sala de TV", "Sala de Jantar");
+        janelaSimulacao.adicionarMensagem("Voce esta na Sala de TV da casa mal-assombrada.");
+        janelaSimulacao.adicionarMensagem("Saidas: Sala de Jantar");
+    }
+
+    public void definirAcaoComando(ActionListener acaoComando) {
+        janelaSimulacao.definirAcaoComando(acaoComando);
+    }
+
+    public void atualizarInformacoes(int tentativas, int durabilidadeChave,
+            String localizacao, String saidas) {
+        janelaSimulacao.atualizarInformacoes(tentativas, durabilidadeChave, localizacao, saidas);
+    }
+
+    public void atualizarLocalizacao(String localizacao, String saidas) {
+        janelaSimulacao.atualizarLocalizacao(localizacao, saidas);
+    }
+
+    public void adicionarDicaEncontrada(String dica) {
+        janelaSimulacao.adicionarDicaEncontrada(dica);
+    }
+
+    public void adicionarMensagem(String mensagem) {
+        janelaSimulacao.adicionarMensagem(mensagem);
+    }
+
+    public void encerrarJogo(String mensagem) {
+        janelaSimulacao.encerrarJogo(mensagem);
     }
 
     public void executarSimulacao(final Posicao origem, final Posicao destino) {
@@ -31,7 +60,7 @@ public class Simulacao {
         }
         if (!mapa.podePassar(origem.getX(), origem.getY())
                 || !mapa.podePassar(destino.getX(), destino.getY())) {
-            System.out.println("Origem e destino devem estar em celulas livres do mapa.");
+            janelaSimulacao.adicionarMensagem("Origem e destino devem estar em celulas livres do mapa.");
             return;
         }
 
@@ -45,11 +74,11 @@ public class Simulacao {
 
         final List<Posicao> caminho = mapa.encontrarCaminho(origem, destino);
         if (caminho.isEmpty()) {
-            System.out.println("Nao foi possivel encontrar um caminho para o destino.");
+            janelaSimulacao.adicionarMensagem("Nao foi possivel encontrar um caminho para o destino.");
             return;
         }
         if (caminho.size() == 1) {
-            System.out.println("Movimentacao concluida.");
+            janelaSimulacao.adicionarMensagem("Movimentacao concluida.");
             return;
         }
 
@@ -61,7 +90,7 @@ public class Simulacao {
                 if (indice >= caminho.size()) {
                     ((Timer) evento.getSource()).stop();
                     animacao = null;
-                    System.out.println("Movimentacao concluida.");
+                    janelaSimulacao.adicionarMensagem("Movimentacao concluida.");
                     return;
                 }
 

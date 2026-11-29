@@ -1,4 +1,8 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Scanner;
 
 /**
  * Representa um mapa com todos os itens que participam da simulacao
@@ -32,121 +36,72 @@ public class Mapa {
         jogador = new Jogador[largura][altura];
         parede = new Parede[largura][altura];
         letreiro = new Letra[largura][altura];
-        adicionarParede();
-        adicionarLetreiro();
+        carregarMapa();
     }
 
-    private void adicionarLetreiro() {
-        // Adiciona letras do letreiro
-        Posicao[] posicoes = {
-                // QUARTO 1
-                new Posicao(1, 2), new Posicao(2, 2), new Posicao(3, 2),
-                new Posicao(4, 2), new Posicao(5, 2), new Posicao(6, 2),
-                new Posicao(7, 2),
-                // QUARTO 2
-                new Posicao(12, 2), new Posicao(13, 2), new Posicao(14, 2),
-                new Posicao(15, 2), new Posicao(16, 2), new Posicao(17, 2),
-                new Posicao(18, 2),
-                // WC 1
-                new Posicao(2, 6), new Posicao(3, 6),
-                new Posicao(4, 6),
-                // WC 2
-                new Posicao(14, 6),
-                new Posicao(15, 6), new Posicao(16, 6),
-                // SALA JANTAR
-                new Posicao(2, 9), new Posicao(3, 9), new Posicao(4, 9), new Posicao(5, 9),
-                new Posicao(1, 10), new Posicao(2, 10), new Posicao(3, 10),
-                new Posicao(4, 10), new Posicao(5, 10), new Posicao(6, 10),
-                // COZINHA
-                new Posicao(12, 10), new Posicao(13, 10), new Posicao(14, 10),
-                new Posicao(15, 10), new Posicao(16, 10), new Posicao(17, 10),
-                new Posicao(18, 10),
-                // SALA TV
-                new Posicao(1, 14), new Posicao(2, 14), new Posicao(3, 14), new Posicao(4, 14),
-                new Posicao(6, 14), new Posicao(7, 14),
-                // AREA SERVIÇO
-                new Posicao(14, 13), new Posicao(15, 13), new Posicao(16, 13), new Posicao(17, 13),
-                new Posicao(12, 14), new Posicao(13, 14), new Posicao(14, 14), new Posicao(15, 14), new Posicao(16, 14),
-                new Posicao(17, 14), new Posicao(18, 14),
-                // CORREDOR
-                new Posicao(9, 2), new Posicao(9, 3), new Posicao(9, 4), new Posicao(9, 5), new Posicao(9, 6),
-                new Posicao(9, 7), new Posicao(9, 8), new Posicao(9, 9)
+    private void carregarMapa() {
+        File arquivo = new File("dadosDoJogo.txt");
+        if (!arquivo.isFile()) {
+            arquivo = new File("src/dadosDoJogo.txt");
+        }
+        if (!arquivo.isFile()) {
+            throw new IllegalStateException("Nao foi encontrado o arquivo dadosDoJogo.txt.");
+        }
 
-        };
+        boolean dimensoesEncontradas = false;
+        int paredesCarregadas = 0;
+        int letrasCarregadas = 0;
+        try (Scanner leitor = new Scanner(arquivo, StandardCharsets.UTF_8.name())) {
+            while (leitor.hasNextLine()) {
+                String linha = leitor.nextLine();
+                if (linha.isEmpty()) {
+                    continue;
+                }
+                String[] campos = linha.split("\\|", -1);
+                if (campos[0].equals("MAPA")) {
+                    if (campos.length != 3 || dimensoesEncontradas) {
+                        throw new IllegalStateException("Registro MAPA invalido: " + linha);
+                    }
+                    int larguraConfigurada = Integer.parseInt(campos[1]);
+                    int alturaConfigurada = Integer.parseInt(campos[2]);
+                    if (larguraConfigurada > largura || alturaConfigurada > altura) {
+                        throw new IllegalStateException("O mapa configurado nao cabe na area criada.");
+                    }
+                    dimensoesEncontradas = true;
+                } else if (campos[0].equals("PAREDE")) {
+                    if (campos.length != 3) {
+                        throw new IllegalStateException("Registro PAREDE invalido: " + linha);
+                    }
+                    int x = Integer.parseInt(campos[1]);
+                    int y = Integer.parseInt(campos[2]);
+                    if (!estaDentro(x, y) || parede[x][y] != null) {
+                        throw new IllegalStateException("Posicao de parede invalida: " + linha);
+                    }
+                    parede[x][y] = new Parede(new Posicao(x, y));
+                    paredesCarregadas++;
+                } else if (campos[0].equals("LETRA")) {
+                    if (campos.length != 4 || campos[3].length() != 1) {
+                        throw new IllegalStateException("Registro LETRA invalido: " + linha);
+                    }
+                    int x = Integer.parseInt(campos[1]);
+                    int y = Integer.parseInt(campos[2]);
+                    if (!estaDentro(x, y) || letreiro[x][y] != null) {
+                        throw new IllegalStateException("Posicao de letreiro invalida: " + linha);
+                    }
+                    letreiro[x][y] = new Letra(new Posicao(x, y), campos[3].charAt(0));
+                    letrasCarregadas++;
+                }
+            }
+        } catch (FileNotFoundException excecao) {
+            throw new IllegalStateException("Nao foi possivel ler dadosDoJogo.txt.", excecao);
+        } catch (NumberFormatException excecao) {
+            throw new IllegalStateException("Ha uma coordenada invalida em dadosDoJogo.txt.", excecao);
+        }
 
-        char[] letras = { 'Q', 'U', 'A', 'R', 'T', 'O', '1', 'Q', 'U', 'A', 'R', 'T', 'O', '2', 'W', 'C', '1', 'W', 'C',
-                '2', 'S', 'A', 'L', 'A', 'J', 'A', 'N', 'T', 'A', 'R', 'C', 'O', 'Z', 'I', 'N', 'H', 'A', 'S', 'A', 'L',
-                'A', 'T', 'V', 'A', 'R', 'E', 'A', 'S', 'E', 'R', 'V', 'I', 'Ç', 'O', 'C', 'O', 'R', 'R', 'E', 'D', 'O',
-                'R' };
-
-        for (int i = 0; i < posicoes.length; i++) {
-            letreiro[posicoes[i].getX()][posicoes[i].getY()] = new Letra(posicoes[i], letras[i]);
+        if (!dimensoesEncontradas || paredesCarregadas == 0 || letrasCarregadas == 0) {
+            throw new IllegalStateException("Os dados graficos do mapa estao incompletos.");
         }
     }
-
-    private void adicionarParede() {
-        // Adiciona paredes
-        Posicao[] posicoes2 = {
-                new Posicao(0, 0), new Posicao(1, 0), new Posicao(2, 0), new Posicao(3, 0),
-                new Posicao(4, 0), new Posicao(5, 0), new Posicao(6, 0), new Posicao(7, 0),
-                new Posicao(8, 0), new Posicao(9, 0), new Posicao(10, 0), new Posicao(11, 0),
-                new Posicao(12, 0), new Posicao(13, 0), new Posicao(14, 0), new Posicao(15, 0),
-                new Posicao(16, 0), new Posicao(17, 0), new Posicao(18, 0), new Posicao(19, 0),
-
-                new Posicao(0, 1), new Posicao(7, 1), new Posicao(12, 1), new Posicao(19, 1),
-
-                new Posicao(0, 2), new Posicao(19, 2),
-
-                new Posicao(0, 3), new Posicao(7, 3), new Posicao(12, 3), new Posicao(19, 3),
-
-                new Posicao(0, 4), new Posicao(1, 4), new Posicao(2, 4), new Posicao(3, 4),
-                new Posicao(4, 4), new Posicao(5, 4), new Posicao(6, 4), new Posicao(7, 4),
-                new Posicao(12, 4), new Posicao(13, 4), new Posicao(14, 4), new Posicao(15, 4),
-                new Posicao(16, 4), new Posicao(17, 4), new Posicao(18, 4), new Posicao(19, 4),
-
-                new Posicao(0, 5), new Posicao(7, 5), new Posicao(12, 5), new Posicao(19, 5),
-
-                new Posicao(0, 6), new Posicao(19, 6),
-
-                new Posicao(0, 7), new Posicao(7, 7), new Posicao(12, 7), new Posicao(19, 7),
-
-                new Posicao(0, 8), new Posicao(1, 8), new Posicao(2, 8), new Posicao(3, 8),
-                new Posicao(4, 8), new Posicao(5, 8), new Posicao(6, 8), new Posicao(7, 8),
-                new Posicao(12, 8), new Posicao(13, 8), new Posicao(14, 8),
-                new Posicao(15, 8), new Posicao(16, 8), new Posicao(17, 8),
-                new Posicao(18, 8), new Posicao(19, 8),
-
-                new Posicao(0, 9), new Posicao(7, 9), new Posicao(12, 9), new Posicao(19, 9),
-
-                new Posicao(0, 10), new Posicao(19, 10),
-
-                new Posicao(0, 11), new Posicao(7, 11), new Posicao(12, 11), new Posicao(19, 11),
-
-                new Posicao(0, 12), new Posicao(1, 12),
-                new Posicao(7, 12), new Posicao(8, 12),
-                new Posicao(9, 12), new Posicao(10, 12), new Posicao(11, 12),
-                new Posicao(12, 12), new Posicao(18, 12), new Posicao(19, 12),
-
-                new Posicao(0, 13), new Posicao(9, 13), new Posicao(19, 13),
-
-                new Posicao(0, 14), new Posicao(9, 14), new Posicao(19, 14),
-
-                new Posicao(0, 15), new Posicao(9, 15), new Posicao(19, 15),
-
-                new Posicao(0, 16), new Posicao(1, 16), new Posicao(2, 16),
-                new Posicao(3, 16), new Posicao(4, 16), new Posicao(5, 16),
-                new Posicao(6, 16), new Posicao(7, 16), new Posicao(8, 16),
-                new Posicao(9, 16), new Posicao(10, 16), new Posicao(11, 16),
-                new Posicao(12, 16), new Posicao(13, 16), new Posicao(14, 16),
-                new Posicao(15, 16), new Posicao(16, 16), new Posicao(17, 16),
-                new Posicao(18, 16), new Posicao(19, 16)
-        };
-
-        for (Posicao posicao : posicoes2) {
-            parede[posicao.getX()][posicao.getY()] = new Parede(posicao);
-        }
-    }
-
     /**
      * Cria mapa com tamanho padrao.
      */

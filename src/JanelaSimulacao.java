@@ -1,4 +1,6 @@
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.*;
 
 /**
@@ -9,6 +11,14 @@ public class JanelaSimulacao extends JFrame {
     private static final long serialVersionUID = 1L;
     private final Mapa mapa;
     private final VisaoMapa visaoMapa;
+    private final JLabel tentativasValor;
+    private final JLabel durabilidadeValor;
+    private final JLabel localizacaoValor;
+    private final JLabel saidasValor;
+    private final JTextArea dicasEncontradas;
+    private final JTextArea mensagens;
+    private final JTextField campoComando;
+    private ActionListener acaoComando;
 
     public JanelaSimulacao(Mapa mapa) {
         if (mapa == null) {
@@ -17,12 +27,125 @@ public class JanelaSimulacao extends JFrame {
 
         this.mapa = mapa;
         visaoMapa = new VisaoMapa(mapa.getLargura(), mapa.getAltura());
-        getContentPane().add(visaoMapa);
+        tentativasValor = new JLabel("--");
+        durabilidadeValor = new JLabel("Ainda nao encontrada");
+        localizacaoValor = new JLabel("Aguardando inicio");
+        saidasValor = new JLabel("--");
+        dicasEncontradas = new JTextArea();
+        mensagens = new JTextArea();
+        campoComando = new JTextField();
+
+        JPanel painelPrincipal = new JPanel(new BorderLayout(8, 8));
+        painelPrincipal.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        painelPrincipal.add(criarPainelEstatisticas(), BorderLayout.WEST);
+        painelPrincipal.add(visaoMapa, BorderLayout.CENTER);
+        painelPrincipal.add(criarPainelDicas(), BorderLayout.EAST);
+        painelPrincipal.add(criarPainelMensagens(), BorderLayout.SOUTH);
+        getContentPane().add(painelPrincipal);
         setTitle("World of Zuul");
-        setSize(500, 500);
+        setSize(950, 650);
+        setMinimumSize(new Dimension(800, 560));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
         setVisible(true);
         executarAcao();
+    }
+
+    private JPanel criarPainelEstatisticas() {
+        JPanel painel = new JPanel();
+        painel.setLayout(new BoxLayout(painel, BoxLayout.Y_AXIS));
+        painel.setBorder(BorderFactory.createTitledBorder("Estado do jogo"));
+        painel.setPreferredSize(new Dimension(175, 0));
+        painel.add(new JLabel("Tentativas restantes:"));
+        painel.add(tentativasValor);
+        painel.add(Box.createVerticalStrut(18));
+        painel.add(new JLabel("Durabilidade da chave:"));
+        painel.add(durabilidadeValor);
+        painel.add(Box.createVerticalStrut(18));
+        painel.add(new JLabel("Ambiente atual:"));
+        painel.add(localizacaoValor);
+        painel.add(Box.createVerticalStrut(8));
+        painel.add(new JLabel("Saidas:"));
+        painel.add(saidasValor);
+        return painel;
+    }
+
+    private JPanel criarPainelDicas() {
+        JPanel painel = new JPanel(new BorderLayout());
+        painel.setBorder(BorderFactory.createTitledBorder("Dicas encontradas"));
+        painel.setPreferredSize(new Dimension(205, 0));
+        dicasEncontradas.setEditable(false);
+        dicasEncontradas.setLineWrap(true);
+        dicasEncontradas.setWrapStyleWord(true);
+        painel.add(new JScrollPane(dicasEncontradas), BorderLayout.CENTER);
+        return painel;
+    }
+
+    private JPanel criarPainelMensagens() {
+        JPanel painel = new JPanel(new BorderLayout(4, 4));
+        mensagens.setEditable(false);
+        mensagens.setLineWrap(true);
+        mensagens.setWrapStyleWord(true);
+        mensagens.setRows(5);
+        mensagens.setText("Bem-vindo ao World of Zuul! Esse e um jogo de aventura incrivelmente legal."
+                + "\nDigite 'ajuda' se voce precisar de ajuda.\n");
+        painel.add(new JScrollPane(mensagens), BorderLayout.CENTER);
+        painel.add(campoComando, BorderLayout.SOUTH);
+        campoComando.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                String comando = campoComando.getText();
+                if (comando.length() == 0) {
+                    return;
+                }
+                mensagens.append("> " + comando + "\n");
+                campoComando.setText("");
+                if (acaoComando != null) {
+                    acaoComando.actionPerformed(new ActionEvent(
+                            JanelaSimulacao.this, ActionEvent.ACTION_PERFORMED, comando));
+                } else {
+                    mensagens.append("A entrada de comandos sera conectada ao jogo na etapa de integracao.\n");
+                }
+            }
+        });
+        return painel;
+    }
+
+    public void definirAcaoComando(ActionListener acaoComando) {
+        this.acaoComando = acaoComando;
+    }
+
+    public void atualizarInformacoes(int tentativas, int durabilidadeChave,
+            String localizacao, String saidas) {
+        tentativasValor.setText(String.valueOf(tentativas));
+        if (durabilidadeChave < 0) {
+            durabilidadeValor.setText("Ainda nao encontrada");
+        } else {
+            durabilidadeValor.setText(String.valueOf(durabilidadeChave));
+        }
+        atualizarLocalizacao(localizacao, saidas);
+    }
+
+    public void atualizarLocalizacao(String localizacao, String saidas) {
+        localizacaoValor.setText(localizacao);
+        saidasValor.setText(saidas);
+    }
+
+    public void adicionarDicaEncontrada(String dica) {
+        if (dicasEncontradas.getText().length() > 0) {
+            dicasEncontradas.append("\n\n");
+        }
+        dicasEncontradas.append(dica);
+    }
+
+    public void adicionarMensagem(String mensagem) {
+        mensagens.append(mensagem + "\n");
+        mensagens.setCaretPosition(mensagens.getDocument().getLength());
+    }
+
+    public void encerrarJogo(String mensagem) {
+        adicionarMensagem(mensagem);
+        campoComando.setEnabled(false);
     }
 
     /**

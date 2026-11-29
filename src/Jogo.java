@@ -309,7 +309,10 @@ public class Jogo {
                 primeiro.ajustarSaidas(campos[2], porta);
                 segundo.ajustarSaidas(campos[4], porta);
                 portasCarregadas.add(porta);
-            } else if (!campos[0].equals("AMBIENTE")) {
+            } else if (!campos[0].equals("AMBIENTE")
+                    && !campos[0].equals("MAPA")
+                    && !campos[0].equals("PAREDE")
+                    && !campos[0].equals("LETRA")) {
                 throw new IllegalStateException("Tipo de registro desconhecido: " + registro);
             }
         }
