@@ -65,7 +65,7 @@ public class HeuristicaAEstrela {
 
             fechados.add(posicaoAtual);
 
-            for (Posicao vizinho : obterVizinhos(posicaoAtual)) {
+            for (Posicao vizinho : obterVizinhos(posicaoAtual, destino)) {
 
                 if (fechados.contains(vizinho)) {
                     continue;
@@ -124,19 +124,38 @@ public class HeuristicaAEstrela {
     }
 
     private List<Posicao> obterVizinhos(
-            Posicao posicao) {
+            Posicao posicao,
+            Posicao destino) {
 
         List<Posicao> vizinhos = new ArrayList<Posicao>();
 
         int x = posicao.getX();
         int y = posicao.getY();
+        int deslocX = Integer.compare(destino.getX(), x);
+        int deslocY = Integer.compare(destino.getY(), y);
+        int passoX = deslocX == 0 ? 1 : deslocX;
+        int passoY = deslocY == 0 ? 1 : deslocY;
 
-        adicionarSePossivel(vizinhos, x + 1, y);
-        adicionarSePossivel(vizinhos, x - 1, y);
-        adicionarSePossivel(vizinhos, x, y + 1);
-        adicionarSePossivel(vizinhos, x, y - 1);
+        if (Math.abs(destino.getX() - x) > Math.abs(destino.getY() - y)) {
+            adicionarDeslocamento(vizinhos, x, y, passoX, 0);
+            adicionarDeslocamento(vizinhos, x, y, 0, passoY);
+            adicionarDeslocamento(vizinhos, x, y, -passoX, 0);
+            adicionarDeslocamento(vizinhos, x, y, 0, -passoY);
+        } else {
+            adicionarDeslocamento(vizinhos, x, y, 0, passoY);
+            adicionarDeslocamento(vizinhos, x, y, passoX, 0);
+            adicionarDeslocamento(vizinhos, x, y, 0, -passoY);
+            adicionarDeslocamento(vizinhos, x, y, -passoX, 0);
+        }
 
         return vizinhos;
+    }
+
+    private void adicionarDeslocamento(List<Posicao> vizinhos, int x, int y,
+            int deslocX, int deslocY) {
+        if (deslocX != 0 || deslocY != 0) {
+            adicionarSePossivel(vizinhos, x + deslocX, y + deslocY);
+        }
     }
 
     private void adicionarSePossivel(

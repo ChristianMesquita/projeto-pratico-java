@@ -86,9 +86,12 @@ public class JanelaSimulacao extends JFrame {
         mensagens.setEditable(false);
         mensagens.setLineWrap(true);
         mensagens.setWrapStyleWord(true);
-        mensagens.setRows(5);
+        mensagens.setRows(10);
         mensagens.setText("");
-        painel.add(new JScrollPane(mensagens), BorderLayout.CENTER);
+        JScrollPane areaMensagens = new JScrollPane(mensagens);
+        areaMensagens.setPreferredSize(new Dimension(400, 220));
+        painel.setPreferredSize(new Dimension(0, 235));
+        painel.add(areaMensagens, BorderLayout.CENTER);
         painel.add(campoComando, BorderLayout.SOUTH);
         campoComando.addActionListener(new ActionListener() {
             @Override
