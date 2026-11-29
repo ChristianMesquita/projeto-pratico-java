@@ -3,6 +3,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +23,14 @@ public class Jogo {
     private final Ambiente ambienteChave;
     private final Dica dicaUm;
     private final Dica dicaDois;
+    private final List<Dica> dicasEncontradas;
+    private final StringBuilder mensagens;
     private Ambiente ambienteAtual;
     private int tentativasRestantes;
     private boolean chaveEncontrada;
     private boolean terminou;
     private boolean venceu;
+    private boolean iniciado;
 
     public Jogo() {
         DadosAmbientes dados = carregarAmbientes();
@@ -56,54 +60,142 @@ public class Jogo {
         chaveEncontrada = false;
         terminou = false;
         venceu = false;
+        iniciado = false;
+        dicasEncontradas = new ArrayList<Dica>();
+        mensagens = new StringBuilder();
         redefinirEstadoPortas();
         salvarGabarito();
         analisador = new Analisador();
     }
 
     public void jogar() {
-        imprimirBoasVindas();
-        processarItensDoAmbiente();
+        System.out.print(iniciar());
 
         while (!terminou) {
             Comando comando = analisador.pegarComando();
             processarComando(comando);
+            System.out.print(consumirMensagens());
         }
 
         if (venceu) {
-            System.out.println("Parabens! Voce recuperou o tesouro e venceu o jogo.");
+            adicionarMensagem("Parabens! Voce recuperou o tesouro e venceu o jogo.");
         } else {
-            System.out.println("Obrigado por jogar. Ate mais!");
+            adicionarMensagem("Obrigado por jogar. Ate mais!");
         }
+        System.out.print(consumirMensagens());
+    }
+
+    public String iniciar() {
+        if (!iniciado) {
+            iniciado = true;
+            imprimirBoasVindas();
+            processarItensDoAmbiente();
+        }
+        return consumirMensagens();
+    }
+
+    public String processarEntrada(String texto) {
+        if (!iniciado) {
+            iniciar();
+        }
+        Scanner leitor = new Scanner(texto == null ? "" : texto);
+        String primeiraPalavra = null;
+        String segundaPalavra = null;
+        if (leitor.hasNext()) {
+            primeiraPalavra = leitor.next();
+            if (leitor.hasNext()) {
+                segundaPalavra = leitor.next();
+            }
+        }
+        leitor.close();
+
+        PalavrasComando palavras = new PalavrasComando();
+        Comando comando;
+        if (palavras.ehComando(primeiraPalavra)) {
+            comando = new Comando(primeiraPalavra, segundaPalavra);
+        } else {
+            comando = new Comando(null, segundaPalavra);
+        }
+        processarComando(comando);
+
+        if (terminou) {
+            if (venceu) {
+                adicionarMensagem("Parabens! Voce recuperou o tesouro e venceu o jogo.");
+            } else {
+                adicionarMensagem("Obrigado por jogar. Ate mais!");
+            }
+        }
+        return consumirMensagens();
+    }
+
+    public int getTentativasRestantes() {
+        return tentativasRestantes;
+    }
+
+    public int getDurabilidadeChaveExibida() {
+        if (!chaveEncontrada) {
+            return -1;
+        }
+        return chaveMestra.getDurabilidade();
+    }
+
+    public Ambiente getAmbienteAtual() {
+        return ambienteAtual;
+    }
+
+    public String getNomesSaidasAtuais() {
+        return ambienteAtual.getNomesSaidas();
+    }
+
+    public List<Dica> getDicasEncontradas() {
+        return Collections.unmodifiableList(dicasEncontradas);
+    }
+
+    public boolean terminou() {
+        return terminou;
+    }
+
+    public boolean venceu() {
+        return venceu;
+    }
+
+    private void adicionarMensagem(String mensagem) {
+        mensagens.append(mensagem).append(System.lineSeparator());
+    }
+
+    private String consumirMensagens() {
+        String resultado = mensagens.toString();
+        mensagens.setLength(0);
+        return resultado;
     }
 
     private void imprimirBoasVindas() {
-        System.out.println();
-        System.out.println("Bem-vindo a Casa Assombrada!");
-        System.out.println("Encontre o tesouro enterrado antes que suas tentativas acabem.");
-        System.out.println("Voce tem uma carga explosiva. Use 'cavar' no ambiente escolhido.");
-        System.out.println("Tentativas de abertura restantes: " + tentativasRestantes);
+        adicionarMensagem("");
+        adicionarMensagem("Bem-vindo a Casa Assombrada!");
+        adicionarMensagem("Encontre o tesouro enterrado antes que suas tentativas acabem.");
+        adicionarMensagem("Voce tem uma carga explosiva. Use 'cavar' no ambiente escolhido.");
+        adicionarMensagem("Tentativas de abertura restantes: " + tentativasRestantes);
         imprimirLocalizacaoAtual();
     }
 
     private void imprimirLocalizacaoAtual() {
-        System.out.println("Voce esta " + ambienteAtual.getDescricao());
-        System.out.println("Saidas: " + ambienteAtual.getSaidas());
+        adicionarMensagem("Voce esta " + ambienteAtual.getDescricao());
+        adicionarMensagem("Saidas: " + ambienteAtual.getSaidas());
     }
 
     private void imprimirAjuda() {
-        System.out.println("Explore a casa para encontrar as duas dicas e a chave mestra.");
-        System.out.println("Comandos disponiveis:");
-        System.out.println("ir <direcao> - tenta abrir a porta normalmente");
-        System.out.println("chave <direcao> - usa a chave mestra para abrir a porta");
-        System.out.println("cavar - usa a carga explosiva no ambiente atual");
-        System.out.println("ajuda - mostra esta ajuda");
-        System.out.println("sair - encerra o jogo");
+        adicionarMensagem("Explore a casa para encontrar as duas dicas e a chave mestra.");
+        adicionarMensagem("Comandos disponiveis:");
+        adicionarMensagem("ir <direcao> - tenta abrir a porta normalmente");
+        adicionarMensagem("chave <direcao> - usa a chave mestra para abrir a porta");
+        adicionarMensagem("cavar - usa a carga explosiva no ambiente atual");
+        adicionarMensagem("ajuda - mostra esta ajuda");
+        adicionarMensagem("sair - encerra o jogo");
     }
 
     private void processarComando(Comando comando) {
         if (comando.ehDesconhecido()) {
-            System.out.println("Comando desconhecido. Digite 'ajuda' para ver as opcoes.");
+            adicionarMensagem("Comando desconhecido. Digite 'ajuda' para ver as opcoes.");
             return;
         }
 
@@ -116,13 +208,13 @@ public class Jogo {
             tentarAbrirPorta(comando, true);
         } else if (palavra.equals("cavar")) {
             if (comando.temSegundaPalavra()) {
-                System.out.println("Cavar o que?");
+                adicionarMensagem("Cavar o que?");
             } else {
                 cavar();
             }
         } else if (palavra.equals("sair")) {
             if (comando.temSegundaPalavra()) {
-                System.out.println("Sair o que?");
+                adicionarMensagem("Sair o que?");
             } else {
                 terminou = true;
             }
@@ -131,14 +223,14 @@ public class Jogo {
 
     private void tentarAbrirPorta(Comando comando, boolean usarChave) {
         if (!comando.temSegundaPalavra()) {
-            System.out.println("Informe a direcao da porta.");
+            adicionarMensagem("Informe a direcao da porta.");
             return;
         }
 
         String direcao = comando.getSegundaPalavra();
         Porta porta = ambienteAtual.getPorta(direcao);
         if (porta == null) {
-            System.out.println("Nao existe uma porta nessa direcao.");
+            adicionarMensagem("Nao existe uma porta nessa direcao.");
             return;
         }
 
@@ -155,48 +247,51 @@ public class Jogo {
 
         if (abriu) {
             ambienteAtual = porta.getOutroAmbiente(ambienteAtual);
-            System.out.println("A porta abriu.");
+            adicionarMensagem("A porta abriu.");
             imprimirLocalizacaoAtual();
             processarItensDoAmbiente();
         } else {
-            System.out.println("A porta esta emperrada. Voce nao conseguiu passar.");
+            adicionarMensagem("A porta esta emperrada. Voce nao conseguiu passar.");
         }
 
         redefinirEstadoPortas();
-        System.out.println("Tentativas de abertura restantes: " + tentativasRestantes);
+        adicionarMensagem("Tentativas de abertura restantes: " + tentativasRestantes);
         if (tentativasRestantes == 0) {
             terminou = true;
-            System.out.println("Suas tentativas acabaram. Voce perdeu o jogo.");
+            adicionarMensagem("Suas tentativas acabaram. Voce perdeu o jogo.");
         }
     }
 
     private void abrirComChave(Porta porta) {
         if (!chaveEncontrada) {
-            System.out.println("Voce ainda nao encontrou a chave mestra.");
+            adicionarMensagem("Voce ainda nao encontrou a chave mestra.");
             return;
         }
         if (!chaveMestra.podeAbrirPorta()) {
-            System.out.println("A chave mestra perdeu toda a durabilidade.");
+            adicionarMensagem("A chave mestra perdeu toda a durabilidade.");
             return;
         }
 
         chaveMestra.usar();
         ambienteAtual = porta.getOutroAmbiente(ambienteAtual);
         redefinirEstadoPortas();
-        System.out.println("A chave mestra abriu a porta.");
-        System.out.println("Durabilidade restante da chave: " + chaveMestra.getDurabilidade());
+        adicionarMensagem("A chave mestra abriu a porta.");
+        adicionarMensagem("Durabilidade restante da chave: " + chaveMestra.getDurabilidade());
         imprimirLocalizacaoAtual();
         processarItensDoAmbiente();
-        System.out.println("Tentativas de abertura restantes: " + tentativasRestantes);
+        adicionarMensagem("Tentativas de abertura restantes: " + tentativasRestantes);
     }
 
     private void processarItensDoAmbiente() {
         for (Item item : ambienteAtual.getItens()) {
             if (!item.foiEncontrado()) {
-                System.out.println(item.getMensagemEncontrado());
+                adicionarMensagem(item.getMensagemEncontrado());
                 item.marcarComoEncontrado();
                 if (item == chaveMestra) {
                     chaveEncontrada = true;
+                }
+                if (item instanceof Dica) {
+                    dicasEncontradas.add((Dica) item);
                 }
             }
         }
@@ -204,7 +299,7 @@ public class Jogo {
 
     private void cavar() {
         if (explosivo.foiUtilizado()) {
-            System.out.println("Voce ja usou sua carga explosiva.");
+            adicionarMensagem("Voce ja usou sua carga explosiva.");
             return;
         }
 
@@ -212,7 +307,7 @@ public class Jogo {
             venceu = true;
             terminou = true;
         } else {
-            System.out.println("Voce cavou no lugar errado. A carga acabou e voce perdeu o jogo.");
+            adicionarMensagem("Voce cavou no lugar errado. A carga acabou e voce perdeu o jogo.");
             terminou = true;
         }
     }
@@ -312,7 +407,8 @@ public class Jogo {
             } else if (!campos[0].equals("AMBIENTE")
                     && !campos[0].equals("MAPA")
                     && !campos[0].equals("PAREDE")
-                    && !campos[0].equals("LETRA")) {
+                    && !campos[0].equals("LETRA")
+                    && !campos[0].equals("POSICAO_AMBIENTE")) {
                 throw new IllegalStateException("Tipo de registro desconhecido: " + registro);
             }
         }

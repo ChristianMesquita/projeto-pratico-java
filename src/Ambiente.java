@@ -45,6 +45,18 @@ public class Ambiente {
         return saidasDisponiveis.toString();
     }
 
+    public String getNomesSaidas() {
+        StringBuilder nomes = new StringBuilder();
+        for (Porta porta : saidas.values()) {
+            Ambiente outroAmbiente = porta.getOutroAmbiente(this);
+            if (nomes.length() > 0) {
+                nomes.append(", ");
+            }
+            nomes.append(outroAmbiente.getNome());
+        }
+        return nomes.toString();
+    }
+
     public Porta getPorta(String direcao) {
         return saidas.get(direcao);
     }

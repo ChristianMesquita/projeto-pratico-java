@@ -87,8 +87,7 @@ public class JanelaSimulacao extends JFrame {
         mensagens.setLineWrap(true);
         mensagens.setWrapStyleWord(true);
         mensagens.setRows(5);
-        mensagens.setText("Bem-vindo ao World of Zuul! Esse e um jogo de aventura incrivelmente legal."
-                + "\nDigite 'ajuda' se voce precisar de ajuda.\n");
+        mensagens.setText("");
         painel.add(new JScrollPane(mensagens), BorderLayout.CENTER);
         painel.add(campoComando, BorderLayout.SOUTH);
         campoComando.addActionListener(new ActionListener() {
@@ -113,6 +112,10 @@ public class JanelaSimulacao extends JFrame {
 
     public void definirAcaoComando(ActionListener acaoComando) {
         this.acaoComando = acaoComando;
+    }
+
+    public void definirEntradaHabilitada(boolean habilitada) {
+        campoComando.setEnabled(habilitada);
     }
 
     public void atualizarInformacoes(int tentativas, int durabilidadeChave,

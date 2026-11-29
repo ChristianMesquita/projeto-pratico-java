@@ -16,6 +16,15 @@ PORTA|quarto_1|sul|wc_1|norte
 PORTA|quarto_2|sul|wc_2|norte
 PORTA|corredor|norte|cozinha|sul
 PORTA|cozinha|leste|area_servico|oeste
+POSICAO_AMBIENTE|sala_tv|5|15
+POSICAO_AMBIENTE|sala_jantar|3|11
+POSICAO_AMBIENTE|corredor|10|10
+POSICAO_AMBIENTE|quarto_1|4|3
+POSICAO_AMBIENTE|quarto_2|15|3
+POSICAO_AMBIENTE|wc_1|5|6
+POSICAO_AMBIENTE|wc_2|17|6
+POSICAO_AMBIENTE|cozinha|15|11
+POSICAO_AMBIENTE|area_servico|15|15
 MAPA|20|17
 PAREDE|0|0
 PAREDE|1|0
