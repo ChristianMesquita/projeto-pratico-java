@@ -239,6 +239,7 @@ public class Jogo {
         adicionarMensagem("Bem-vindo a Casa Assombrada!");
         adicionarMensagem("Encontre o tesouro enterrado antes que suas tentativas acabem.");
         adicionarMensagem("Voce tem uma carga explosiva. Use 'cavar' no ambiente escolhido.");
+        adicionarMensagem("Digite 'ajuda' se voce precisar de ajuda.");
         adicionarMensagem("Tentativas de abertura restantes: " + tentativasRestantes);
         imprimirLocalizacaoAtual();
     }
