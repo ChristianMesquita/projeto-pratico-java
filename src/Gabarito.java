@@ -1,15 +1,12 @@
 import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 public class Gabarito {
     public void salvar(Tesouro tesouro, Ambiente ambienteDicaUm, Dica dicaUm,
             Ambiente ambienteDicaDois, Dica dicaDois, Ambiente ambienteChave,
             ChaveMestra chave, int tentativas) throws IOException {
-        try (BufferedWriter escritor = Files.newBufferedWriter(
-                Paths.get("gabarito.txt"), StandardCharsets.UTF_8)) {
+        try (BufferedWriter escritor = new BufferedWriter(new FileWriter("gabarito.txt"))) {
             escritor.write("Tentativas iniciais: " + tentativas);
             escritor.newLine();
             escritor.write("Ambiente do tesouro: " + tesouro.getAmbiente().getNome());

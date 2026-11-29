@@ -1,6 +1,5 @@
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Scanner;
 
@@ -51,7 +50,7 @@ public class Mapa {
         boolean dimensoesEncontradas = false;
         int paredesCarregadas = 0;
         int letrasCarregadas = 0;
-        try (Scanner leitor = new Scanner(arquivo, StandardCharsets.UTF_8.name())) {
+        try (Scanner leitor = new Scanner(arquivo, "UTF-8")) {
             while (leitor.hasNextLine()) {
                 String linha = leitor.nextLine();
                 if (linha.isEmpty()) {

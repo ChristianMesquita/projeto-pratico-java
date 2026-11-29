@@ -1,7 +1,6 @@
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -355,7 +354,7 @@ public class Jogo {
         }
 
         List<String> registros = new ArrayList<String>();
-        try (Scanner leitor = new Scanner(arquivo, StandardCharsets.UTF_8.name())) {
+        try (Scanner leitor = new Scanner(arquivo, "UTF-8")) {
             while (leitor.hasNextLine()) {
                 String linha = leitor.nextLine();
                 if (!linha.isEmpty()) {

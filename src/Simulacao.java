@@ -2,7 +2,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +45,7 @@ public class Simulacao {
         }
 
         Map<String, Posicao> posicoes = new HashMap<String, Posicao>();
-        try (Scanner leitor = new Scanner(arquivo, StandardCharsets.UTF_8.name())) {
+        try (Scanner leitor = new Scanner(arquivo, "UTF-8")) {
             while (leitor.hasNextLine()) {
                 String linha = leitor.nextLine();
                 String[] campos = linha.split("\\|", -1);
