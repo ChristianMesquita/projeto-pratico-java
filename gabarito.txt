@@ -1,8 +1,8 @@
-Tentativas iniciais: 21
-Ambiente do tesouro: Cozinha
-Ambiente da dica 1: Sala de Jantar
-Texto da dica 1: O tesouro nao esta no(a) Area de Servico.
-Ambiente da dica 2: Sala de TV
-Texto da dica 2: O tesouro nao esta no(a) WC 1.
+Tentativas iniciais: 19
+Ambiente do tesouro: Quarto 2
+Ambiente da dica 1: Area de Servico
+Texto da dica 1: O tesouro nao esta no(a) Cozinha.
+Ambiente da dica 2: WC 1
+Texto da dica 2: O tesouro nao esta no(a) Area de Servico.
 Ambiente da chave mestra: WC 2
-Durabilidade da chave mestra: 2
+Durabilidade da chave mestra: 6
