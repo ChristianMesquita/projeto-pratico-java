@@ -74,7 +74,8 @@ public class Mapa {
                     }
                     int x = Integer.parseInt(campos[1]);
                     int y = Integer.parseInt(campos[2]);
-                    if (!estaDentro(x, y) || parede[x][y] != null) {
+                    if (x < 0 || x >= largura || y < 0 || y >= altura
+                            || parede[x][y] != null) {
                         throw new IllegalStateException("Posicao de parede invalida: " + linha);
                     }
                     parede[x][y] = new Parede(new Posicao(x, y));
@@ -85,7 +86,8 @@ public class Mapa {
                     }
                     int x = Integer.parseInt(campos[1]);
                     int y = Integer.parseInt(campos[2]);
-                    if (!estaDentro(x, y) || letreiro[x][y] != null) {
+                    if (x < 0 || x >= largura || y < 0 || y >= altura
+                            || letreiro[x][y] != null) {
                         throw new IllegalStateException("Posicao de letreiro invalida: " + linha);
                     }
                     letreiro[x][y] = new Letra(new Posicao(x, y), campos[3].charAt(0));
@@ -102,9 +104,7 @@ public class Mapa {
             throw new IllegalStateException("Os dados graficos do mapa estao incompletos.");
         }
     }
-    /**
-     * Cria mapa com tamanho padrao.
-     */
+
     public Mapa() {
         this(LARGURA_PADRAO, ALTURA_PADRAO);
     }
@@ -186,19 +186,11 @@ public class Mapa {
     }
 
     public boolean estaDentro(int x, int y) {
-        return x >= 0 && x < largura
-                && y >= 0 && y < altura;
+        return x >= 0 && x < largura && y >= 0 && y < altura;
     }
 
-    public List<Posicao> encontrarCaminho(
-            Posicao origem,
-            Posicao destino) {
-
+    public List<Posicao> encontrarCaminho(Posicao origem, Posicao destino) {
         HeuristicaAEstrela heuristica = new HeuristicaAEstrela(this);
-
-        return heuristica.encontrarCaminho(
-                origem,
-                destino);
+        return heuristica.encontrarCaminho(origem, destino);
     }
-
 }
