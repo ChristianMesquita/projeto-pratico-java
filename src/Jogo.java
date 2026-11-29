@@ -97,16 +97,28 @@ public class Jogo {
         if (!iniciado) {
             iniciar();
         }
-        Scanner leitor = new Scanner(texto == null ? "" : texto);
+        String entrada = texto == null ? "" : texto;
+        int inicio = 0;
+        while (inicio < entrada.length() && Character.isWhitespace(entrada.charAt(inicio))) {
+            inicio++;
+        }
+        int fimComando = inicio;
+        while (fimComando < entrada.length() && !Character.isWhitespace(entrada.charAt(fimComando))) {
+            fimComando++;
+        }
         String primeiraPalavra = null;
         String segundaPalavra = null;
-        if (leitor.hasNext()) {
-            primeiraPalavra = leitor.next();
-            if (leitor.hasNext()) {
-                segundaPalavra = leitor.next();
+        if (fimComando > inicio) {
+            primeiraPalavra = entrada.substring(inicio, fimComando);
+            int inicioArgumento = fimComando;
+            while (inicioArgumento < entrada.length()
+                    && Character.isWhitespace(entrada.charAt(inicioArgumento))) {
+                inicioArgumento++;
+            }
+            if (inicioArgumento < entrada.length()) {
+                segundaPalavra = entrada.substring(inicioArgumento);
             }
         }
-        leitor.close();
 
         PalavrasComando palavras = new PalavrasComando();
         Comando comando;
@@ -179,14 +191,14 @@ public class Jogo {
 
     private void imprimirLocalizacaoAtual() {
         adicionarMensagem("Voce esta " + ambienteAtual.getDescricao());
-        adicionarMensagem("Saidas: " + ambienteAtual.getSaidas());
+        adicionarMensagem("Saidas: " + ambienteAtual.getNomesSaidas());
     }
 
     private void imprimirAjuda() {
         adicionarMensagem("Explore a casa para encontrar as duas dicas e a chave mestra.");
         adicionarMensagem("Comandos disponiveis:");
-        adicionarMensagem("ir <direcao> - tenta abrir a porta normalmente");
-        adicionarMensagem("chave <direcao> - usa a chave mestra para abrir a porta");
+        adicionarMensagem("ir <nome do ambiente> - tenta abrir a porta normalmente");
+        adicionarMensagem("chave <nome do ambiente> - usa a chave mestra para abrir a porta");
         adicionarMensagem("cavar - usa a carga explosiva no ambiente atual");
         adicionarMensagem("ajuda - mostra esta ajuda");
         adicionarMensagem("sair - encerra o jogo");
@@ -222,14 +234,26 @@ public class Jogo {
 
     private void tentarAbrirPorta(Comando comando, boolean usarChave) {
         if (!comando.temSegundaPalavra()) {
-            adicionarMensagem("Informe a direcao da porta.");
+            adicionarMensagem("Informe o nome do ambiente de destino.");
             return;
         }
 
-        String direcao = comando.getSegundaPalavra();
-        Porta porta = ambienteAtual.getPorta(direcao);
+        String destino = comando.getSegundaPalavra();
+        Porta porta = ambienteAtual.getPorta(destino);
         if (porta == null) {
-            adicionarMensagem("Nao existe uma porta nessa direcao.");
+            Scanner leitor = new Scanner(ambienteAtual.getSaidas());
+            while (leitor.hasNext() && porta == null) {
+                String direcao = leitor.next();
+                Porta portaPossivel = ambienteAtual.getPorta(direcao);
+                Ambiente ambienteDestino = portaPossivel.getOutroAmbiente(ambienteAtual);
+                if (ambienteDestino.getNome().equalsIgnoreCase(destino)) {
+                    porta = portaPossivel;
+                }
+            }
+            leitor.close();
+        }
+        if (porta == null) {
+            adicionarMensagem("Esse ambiente nao possui uma porta nesta sala.");
             return;
         }
 

@@ -1,8 +1,8 @@
-Tentativas iniciais: 24
-Ambiente do tesouro: Corredor Central
-Ambiente da dica 1: Sala de Jantar
-Texto da dica 1: O tesouro nao esta no(a) Cozinha.
-Ambiente da dica 2: Cozinha
-Texto da dica 2: O tesouro nao esta no(a) WC 2.
-Ambiente da chave mestra: Area de Servico
-Durabilidade da chave mestra: 5
+Tentativas iniciais: 22
+Ambiente do tesouro: WC1
+Ambiente da dica 1: WC1
+Texto da dica 1: O tesouro nao esta no(a) WC2.
+Ambiente da dica 2: WC1
+Texto da dica 2: O tesouro nao esta no(a) Cozinha.
+Ambiente da chave mestra: Corredor
+Durabilidade da chave mestra: 10

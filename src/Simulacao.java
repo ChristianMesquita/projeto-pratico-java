@@ -28,7 +28,7 @@ public class Simulacao {
         posicoesAmbientes = carregarPosicoesAmbientes();
         Posicao posicaoInicial = posicoesAmbientes.get("sala_tv");
         if (posicaoInicial == null) {
-            throw new IllegalStateException("A posicao da Sala de TV nao foi configurada.");
+            throw new IllegalStateException("A posicao da Sala TV nao foi configurada.");
         }
         jogador = new Jogador(posicaoInicial);
         mapa.adicionarItem(jogador);

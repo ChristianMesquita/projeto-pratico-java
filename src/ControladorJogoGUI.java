@@ -1,5 +1,6 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
 public class ControladorJogoGUI {
     private final Jogo jogo;
@@ -50,8 +51,9 @@ public class ControladorJogoGUI {
                 ambiente.getNome(),
                 jogo.getNomesSaidasAtuais());
 
-        while (dicasExibidas < jogo.getDicasEncontradas().size()) {
-            Dica dica = jogo.getDicasEncontradas().get(dicasExibidas);
+        List<Dica> dicas = jogo.getDicasEncontradas();
+        while (dicasExibidas < dicas.size()) {
+            Dica dica = dicas.get(dicasExibidas);
             simulacao.adicionarDicaEncontrada(dica.getTexto());
             dicasExibidas++;
         }
